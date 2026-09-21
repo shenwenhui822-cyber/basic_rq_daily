@@ -40,51 +40,51 @@ def _ensure_runner_map() -> None:
         {
             rq_basic_financial.SCHEDULER_JOB_KEY: (
                 rq_basic_financial.run,
-                "rq_basic_financial：交易日更新上一交易日财务字段",
+                "rq_basic_financial：日历昨日为交易日时更新 previous_trade_date（含周六→周五；周一跳过）",
             ),
             rq_base_info.SCHEDULER_JOB_KEY: (
                 rq_base_info.run,
-                "rq_base_info：交易日更新上一交易日基础信息",
+                "rq_base_info：日历昨日为交易日时更新 previous_trade_date（含周六→周五；周一跳过）",
             ),
             rq_in_index.SCHEDULER_JOB_KEY: (
                 rq_in_index.run,
-                "rq_base_index：交易日更新上一交易日宽基成分（依赖 rq_base_info）",
+                "rq_base_index：日历昨日为交易日时更新 previous_trade_date（依赖 rq_base_info）",
             ),
             rq_swl2.SCHEDULER_JOB_KEY: (
                 rq_swl2.run,
-                "rq_daily_indusSWL2：交易日更新上一交易日申万二级行业成分",
+                "rq_daily_indusSWL2：日历昨日为交易日时更新 previous_trade_date",
             ),
             rq_swl2_price.SCHEDULER_JOB_KEY: (
                 rq_swl2_price.run,
-                "rq_daily_indusSWL2_price：交易日更新上一交易日申万二级行业价量",
+                "rq_daily_indusSWL2_price：日历昨日为交易日时更新 previous_trade_date",
             ),
             rq_daily_price.SCHEDULER_JOB_KEY: (
                 rq_daily_price.run,
-                "rq_daily_price_none：交易日更新上一交易日全市场不复权日线（依赖 rq_base_info）",
+                "rq_daily_price_none：日历昨日为交易日时更新 previous_trade_date（依赖 rq_base_info）",
             ),
             rq_etf_daily_price.SCHEDULER_JOB_KEY: (
                 rq_etf_daily_price.run,
-                "ETF 清单日线：每日更新上一交易日（含周六等非交易日→周五，非周一）",
+                "ETF 清单日线：日历昨日为交易日时更新 previous_trade_date（含周六→周五；周一跳过）",
             ),
             rq_bench.SCHEDULER_JOB_KEY: (
                 rq_bench.run,
-                "rq_bench：交易日更新上一交易日基准指数行情",
+                "rq_bench：日历昨日为交易日时更新 previous_trade_date",
             ),
             rq_quarterly.SCHEDULER_JOB_KEY: (
                 rq_quarterly.run,
-                "rq_quarterly：交易日 9:20 更新上一交易日季报（含 backfill 统计）",
+                "rq_quarterly：日历昨日为交易日时更新上一交易日季报（含 backfill）",
             ),
             rq_yearly.SCHEDULER_JOB_KEY: (
                 rq_yearly.run,
-                "rq_yearly：交易日 9:25 更新上一交易日年报（含 backfill 统计）",
+                "rq_yearly：日历昨日为交易日时更新上一交易日年报（含 backfill）",
             ),
             rq_alpha101.SCHEDULER_JOB_KEY: (
                 rq_alpha101.run,
-                "rq_alpha101：交易日更新上一交易日 WorldQuant Alpha101（依赖 rq_base_info）",
+                "rq_alpha101：日历昨日为交易日时更新 previous_trade_date（依赖 rq_base_info）",
             ),
             rq_minute.SCHEDULER_JOB_KEY: (
                 rq_minute.run,
-                "rq_minute_none：交易日 9:35 更新上一交易日全市场 1 分钟线（依赖 rq_base_info）",
+                "rq_minute_none：日历昨日为交易日时更新 previous_trade_date 1 分钟线",
             ),
             rq_minute_backfill.SCHEDULER_JOB_KEY: (
                 rq_minute_backfill.run,
@@ -92,11 +92,11 @@ def _ensure_runner_map() -> None:
             ),
             rq_data_quality_check.SCHEDULER_JOB_KEY: (
                 rq_data_quality_check.run,
-                "basic_rq/rq_minute：交易日 08:45 检查最近两个交易日数据质量",
+                "basic_rq/rq_minute：交易日检查最近两个交易日数据质量",
             ),
             rq_sync_basic_rq.SCHEDULER_JOB_KEY: (
                 rq_sync_basic_rq.run,
-                "basic_rq 9 表 + rq_minute + rq_alpha101：同步上一交易日到远端",
+                "basic_rq 9 表 + rq_minute + rq_alpha101：日历昨日为交易日时同步 previous_trade_date 到远端",
             ),
         }
     )

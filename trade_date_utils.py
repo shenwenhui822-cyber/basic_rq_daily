@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -81,6 +81,26 @@ def previous_trade_date(
     if not doc:
         raise ValueError(f"economic.trade_dates 中无早于 {ref} 的交易日")
     return pd.Timestamp(str(doc["trade_date"]).replace("/", "-")).strftime(fmt)
+
+
+def should_import_previous_trade_day(
+    *,
+    mongo_alias: str = _DEFAULT_MONGO_ALIAS,
+    client: Any | None = None,
+    as_of: date | None = None,
+) -> bool:
+    """
+    是否应在 ``as_of``（默认今天）导入 ``previous_trade_date``。
+
+    与 ETF 日更一致：
+      - 日历昨日是交易日 → True
+        （第一个非交易日如周六拉周五；周二～周五拉 T-1）
+      - 日历昨日非交易日 → False
+        （周日；第一个交易日如周一——周末已在第一个非交易日拉过）
+    """
+    ref = as_of or today_shanghai()
+    yday = (ref - timedelta(days=1)).isoformat()
+    return is_trade_day(yday, mongo_alias=mongo_alias, client=client)
 
 
 def resolve_t_minus_one_for_trade_day_run(

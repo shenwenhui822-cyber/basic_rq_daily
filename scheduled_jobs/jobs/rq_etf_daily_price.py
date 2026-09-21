@@ -3,14 +3,16 @@
 
 目标日规则（与日历「昨天」不同）：
   使用 ``previous_trade_date`` = 严格早于「今天」的最近交易日。
-  - 周一～周五（交易日）：写上一交易日
-  - 周六/周日/节假日：仍执行，写最近已结束的交易日
-    例：周六 → 周五（不会写成下周一）
 
-去重：若目标日清单 ETF 已在 Mongo 完整落库（条数 ≥ 清单数），则跳过，
-  避免周六写周五后，周日/周一再为同一天重复跑。
+执行日门控（与其它日更任务一致）：
+  ``should_import_previous_trade_day`` —— 日历昨日是交易日才导入：
+    - 第一个非交易日（如周六）→ 拉周五
+    - 第一个交易日（如周一）→ 跳过（周末已导入）
+    - 周二～周五 → 拉 T-1
 
-本任务 ``only_on_trade_day=False``，非交易日第一天（如周六）也会跑。
+去重：若目标日清单 ETF 已在 Mongo 完整落库，则跳过（防同日重复跑）。
+
+本任务 ``only_on_trade_day=False``，非交易日第一天也会触发 cron。
 """
 from __future__ import annotations
 
@@ -36,6 +38,7 @@ def run() -> JobResult:
         is_trade_day,
         now_shanghai,
         previous_trade_date,
+        should_import_previous_trade_day,
         today_shanghai,
     )
     from ETF_price_date.load_etf_daily_price import (
@@ -49,10 +52,26 @@ def run() -> JobResult:
     today = today_shanghai().isoformat()
     mongo_alias = mongo_trade_alias()
     codes = list(DEFAULT_ETF_CODES)
-
-    # 严格早于今天的最近交易日：周六→周五，周一→上周五，周二→周一
-    target = previous_trade_date(mongo_alias=mongo_alias, fmt=DATE_FMT_DB)
     today_is_trade = is_trade_day(today, mongo_alias=mongo_alias)
+
+    if not should_import_previous_trade_day(mongo_alias=mongo_alias):
+        return JobResult(
+            job_id=SCHEDULER_JOB_KEY,
+            ok=True,
+            skipped=True,
+            message=(
+                f"今天 {today}：日历昨日非交易日，跳过导入 "
+                f"（第一个非交易日已导入；第一个交易日不再导入）"
+            ),
+            detail={
+                "run_at": run_at,
+                "today": today,
+                "today_is_trade_day": today_is_trade,
+            },
+        )
+
+    # 严格早于今天的最近交易日：周六→周五，周二→周一
+    target = previous_trade_date(mongo_alias=mongo_alias, fmt=DATE_FMT_DB)
 
     existing, expect, _ = etf_day_row_count(
         target, codes, mongo_alias=mongo_alias
@@ -105,7 +124,7 @@ def run() -> JobResult:
             "today": today,
             "today_is_trade_day": today_is_trade,
             "target_date": target,
-            "target_rule": "previous_trade_date；已完整落库则跳过",
+            "target_rule": "previous_trade_date；日历昨日交易日才导入；已完整落库则跳过",
             "existing_rows_before": existing,
             "n_etf": len(codes),
             "inserted": inserted,

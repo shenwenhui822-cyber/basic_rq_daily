@@ -20,19 +20,27 @@ def run() -> JobResult:
     from rq_paths import bootstrap
 
     bootstrap(str(_ROOT / "rq_daily_update" / "update_rq_SWL2.py"))
-    from trade_date_utils import is_trade_day, now_shanghai, previous_trade_date, today_shanghai
+    from trade_date_utils import (
+        now_shanghai,
+        previous_trade_date,
+        should_import_previous_trade_day,
+        today_shanghai,
+    )
     from rq_daily_update.update_rq_SWL2 import update_rq_SWL2
 
     run_at = now_shanghai().strftime("%Y-%m-%d %H:%M:%S")
     today = today_shanghai().isoformat()
     mongo_alias = mongo_trade_alias()
 
-    if not is_trade_day(today, mongo_alias=mongo_alias):
+    if not should_import_previous_trade_day(mongo_alias=mongo_alias):
         return JobResult(
             job_id=SCHEDULER_JOB_KEY,
             ok=True,
             skipped=True,
-            message=f"今天 {today} 不是交易日，已跳过。",
+            message=(
+                f"今天 {today}：日历昨日非交易日，跳过导入 "
+                f"（第一个非交易日已导入；第一个交易日不再导入）"
+            ),
             detail={"run_at": run_at, "today": today},
         )
 

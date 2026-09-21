@@ -22,7 +22,12 @@ SCHEDULER_JOB_KEY = "rq_minute"
 
 def run() -> JobResult:
     from minute_mongo import MINUTE_DB, minute_collection_for_date
-    from trade_date_utils import is_trade_day, now_shanghai, previous_trade_date, today_shanghai
+    from trade_date_utils import (
+        now_shanghai,
+        previous_trade_date,
+        should_import_previous_trade_day,
+        today_shanghai,
+    )
     from update_rqMinPrice import update_rqMinPrice
     from usedbdef import get_client
 
@@ -31,12 +36,15 @@ def run() -> JobResult:
     mongo_alias = mongo_trade_alias()
     client = get_client(mongo_alias)
 
-    if not is_trade_day(today, mongo_alias=mongo_alias, client=client):
+    if not should_import_previous_trade_day(mongo_alias=mongo_alias, client=client):
         return JobResult(
             job_id=SCHEDULER_JOB_KEY,
             ok=True,
             skipped=True,
-            message=f"今天 {today} 不是交易日，已跳过。",
+            message=(
+                f"今天 {today}：日历昨日非交易日，跳过导入 "
+                f"（第一个非交易日已导入；第一个交易日不再导入）"
+            ),
             detail={"run_at": run_at, "today": today},
         )
 

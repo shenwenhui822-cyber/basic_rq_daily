@@ -47,7 +47,12 @@ def _sync_with_alpha101() -> bool:
 
 def run() -> JobResult:
     from rq_paths import bootstrap
-    from trade_date_utils import is_trade_day, now_shanghai, previous_trade_date, today_shanghai
+    from trade_date_utils import (
+        now_shanghai,
+        previous_trade_date,
+        should_import_previous_trade_day,
+        today_shanghai,
+    )
 
     bootstrap(str(_ROOT / "rq_daily_update" / "sync_basic_rq_to_remote.py"), daily=True)
     from sync_basic_rq_to_remote import (
@@ -63,12 +68,15 @@ def run() -> JobResult:
     with_minute = _sync_with_minute()
     with_alpha101 = _sync_with_alpha101()
 
-    if not is_trade_day(today, mongo_alias=trade_alias):
+    if not should_import_previous_trade_day(mongo_alias=trade_alias):
         return JobResult(
             job_id=SCHEDULER_JOB_KEY,
             ok=True,
             skipped=True,
-            message=f"今天 {today} 不是交易日，已跳过。",
+            message=(
+                f"今天 {today}：日历昨日非交易日，跳过导入 "
+                f"（第一个非交易日已导入；第一个交易日不再导入）"
+            ),
             detail={"run_at": run_at, "today": today},
         )
 
