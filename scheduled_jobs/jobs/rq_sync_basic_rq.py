@@ -40,9 +40,14 @@ def _sync_with_minute() -> bool:
     return not _env_flag_false("BASIC_RQ_SYNC_SKIP_MINUTE")
 
 
+def _env_flag_true(name: str) -> bool:
+    """环境变量为 1/true/yes 时表示开启。"""
+    return os.environ.get(name, "").strip() in ("1", "true", "True", "yes", "YES")
+
+
 def _sync_with_alpha101() -> bool:
-    """默认同步 Alpha101；``BASIC_RQ_SYNC_SKIP_ALPHA101=1`` 可跳过。"""
-    return not _env_flag_false("BASIC_RQ_SYNC_SKIP_ALPHA101")
+    """默认不同步 Alpha101（.env 未配置即跳过）；``BASIC_RQ_SYNC_WITH_ALPHA101=1`` 才同步。"""
+    return _env_flag_true("BASIC_RQ_SYNC_WITH_ALPHA101")
 
 
 def run() -> JobResult:

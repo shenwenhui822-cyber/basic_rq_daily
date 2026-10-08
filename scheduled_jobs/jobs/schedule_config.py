@@ -32,9 +32,10 @@ SCHEDULE_ENTRIES: list[tuple[str, str, dict[str, Any]]] = [
     ("07:20", "update_etf_daily_price", {**_DAILY, "scheduler_job_key": "rq_etf_daily_price"}),
     ("07:23", "update_rq_quarterly", {**_DAILY, "scheduler_job_key": "rq_quarterly"}),
     ("07:27", "update_rq_yearly", {**_DAILY, "scheduler_job_key": "rq_yearly"}),
-    ("07:30", "update_rq_alpha101", {**_DAILY, "scheduler_job_key": "rq_alpha101"}),
+    # 暂停：Alpha101 下载（恢复时取消注释；同步需另设 BASIC_RQ_SYNC_WITH_ALPHA101=1）
+    # ("07:30", "update_rq_alpha101", {**_DAILY, "scheduler_job_key": "rq_alpha101"}),
     ("07:35", "update_rqMinPrice", {**_DAILY, "scheduler_job_key": "rq_minute"}),
-    # 9 表 + rq_minute + rq_alpha101 → wonderwz203_19_rw
+    # 9 表 + rq_minute → wonderwz203_19_rw（rq_alpha101 默认不同步）
     ("07:45", "sync_basic_rq_to_remote", {**_DAILY, "scheduler_job_key": "rq_sync_basic_rq"}),
     # ("07:45", "check_historical_data", {**_DAILY, "scheduler_job_key": "rq_data_quality_check"}),
     # (
