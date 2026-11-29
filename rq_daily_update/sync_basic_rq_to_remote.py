@@ -7,7 +7,7 @@
   - 同日 ``basic_rq.rq_alpha101``
 
 源库：wonderwz27018_rw @ 192.168.110.199:27018
-目标：wonderwz203_19_rw @ 114.80.62.203:27019
+目标：wonderwz203_19_rw @ 218.78.211.169:27019
 
 用法（basic_rq_daily 根目录）：
   python rq_daily_update/sync_basic_rq_to_remote.py

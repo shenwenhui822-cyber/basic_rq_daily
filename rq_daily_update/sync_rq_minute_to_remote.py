@@ -3,7 +3,7 @@
 将 rq_minute.rq_minute_none_YYYY 按交易日增量同步到远端 MongoDB（默认 T-1）。
 
 源库：wonderwz27018_rw @ 192.168.110.199:27018
-目标：wonderwz203_19_rw @ 114.80.62.203:27019
+目标：wonderwz203_19_rw @ 218.78.211.169:27019
 
 集合按交易日年份分表，如 2026-06-03 → rq_minute_none_2026。
 

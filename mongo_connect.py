@@ -47,7 +47,7 @@ CLIENT_DICT: dict[str, dict[str, Any]] = {
     "wonderwz203_19_rw": {
         "user": "readwriter",
         "pwd": "readwrite_wonderwz",
-        "host": "114.80.62.203",
+        "host": "218.78.211.169",
         "port": 27019,
     },
 }

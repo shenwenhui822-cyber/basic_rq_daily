@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-将 basic_rq 指定表、指定交易日的数据同步到远端 MongoDB 114.80.62.203:27019。
+将 basic_rq 指定表、指定交易日的数据同步到远端 MongoDB 218.78.211.169:27019。
 
 源：wonderwz27018_rw @ 192.168.110.199:27018
-目标：wonderwz203_19_rw @ 114.80.62.203:27019
+目标：wonderwz203_19_rw @ 218.78.211.169:27019
 
 用法（basic_rq_daily 根目录）：
   # 列出可同步的表
@@ -101,7 +101,7 @@ def preview_sync(
 
 def _cli_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="同步 basic_rq 指定表、指定交易日到远端 114.80.62.203:27019",
+        description="同步 basic_rq 指定表、指定交易日到远端 218.78.211.169:27019",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "可选表：\n  "
@@ -138,7 +138,7 @@ def _cli_args() -> argparse.Namespace:
     p.add_argument(
         "--target-alias",
         default=DEFAULT_TARGET_ALIAS,
-        help=f"目标 Mongo 别名，默认 {DEFAULT_TARGET_ALIAS}（114.80.62.203:27019）",
+        help=f"目标 Mongo 别名，默认 {DEFAULT_TARGET_ALIAS}（218.78.211.169:27019）",
     )
     p.add_argument(
         "--mongo-db",
@@ -152,7 +152,7 @@ def main() -> int:
     args = _cli_args()
 
     if args.list:
-        _log(f"可同步表（库 {args.mongo_db}，目标 {args.target_alias} @ 114.80.62.203:27019）：")
+        _log(f"可同步表（库 {args.mongo_db}，目标 {args.target_alias} @ 218.78.211.169:27019）：")
         for name in BASIC_RQ_COLLECTIONS:
             _log(f"  - {name}")
         return 0

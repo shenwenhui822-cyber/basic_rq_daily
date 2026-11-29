@@ -62,7 +62,7 @@ def check_rq_quota_or_exit(
             file=sys.stderr,
         )
         sys.exit(1)
-
+    
 
 def _rq_code_to_display(code_rq: str) -> str:
     if ".XSHE" in code_rq:

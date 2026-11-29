@@ -3,7 +3,7 @@
 将 basic_rq.rq_alpha101 按交易日同步到远端 MongoDB。
 
 源：wonderwz27018_rw @ 192.168.110.199:27018
-目标：wonderwz203_19_rw @ 114.80.62.203:27019
+目标：wonderwz203_19_rw @ 218.78.211.169:27019
 
 用法（basic_rq_daily 根目录）：
   python rq_daily_update/sync_rq_alpha101_to_remote.py --date 2026-09-15
